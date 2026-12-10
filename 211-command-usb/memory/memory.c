@@ -7,6 +7,9 @@
 #include "hardware/regs/addressmap.h"
 #include "pico/stdlib.h"
 #include <stdlib.h>
+#include "led.h"
+
+#define VECTOR_TABLE 0x10000100
 
 
 extern char __flash_binary_start;
@@ -106,4 +109,24 @@ void fw_info(void) {
     printf("%-15s 0x%08x  %d\n", "heap_variable", heap_variable, *heap_variable); // heap_variable  — адрес и значение
 
     free(heap_variable); // возвращаем блок кучи
+}
+
+void boot_info(void)
+{
+    const uint32_t *vectors = (const uint32_t *)VECTOR_TABLE;
+
+    uint32_t stack_top = vectors[0];
+    uint32_t reset_handler = vectors[1];
+
+    printf("%-14s 0x%08x\n", "vector table", VECTOR_TABLE);
+    printf("  %-12s 0x%08x\n", "stack top", stack_top);
+    printf("  %-12s 0x%08x\n", "reset", reset_handler);
+    printf("  %-12s 0x%08x\n", "reset (even)", reset_handler & ~1u);
+
+    volatile uint32_t *gpio_in = (volatile uint32_t *)0xd0000004;
+    uint32_t level = (*gpio_in >> led_pin()) & 1u;
+
+    printf("%-14s 0x%08x\n", "gpio in", 0xd0000004);
+    printf("  %-12s %u\n", "led bit", level);
+    printf("  %-12s %u\n", "gpio_get", gpio_get(led_pin()));
 }
