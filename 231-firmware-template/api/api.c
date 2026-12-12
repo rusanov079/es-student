@@ -10,8 +10,10 @@
 #include "pico/stdlib.h"
 #include "device.h"
 #include "profiling.h"
+#include "led-task.h"
 
-// Расчёт π: число членов ряда по умолчанию и результат
+
+// Расчёт Пи: число членов ряда по умолчанию и результат
 // прикидка: за член ряда 4 операции с double, 175 + 110 + 190 + 110 = 585 тактов;
 // 1 000 000 членов по 585 тактов при 125 МГц — около 4,7 с
 static const uint CALC_PI_TERMS = 1000000;
@@ -53,6 +55,23 @@ static bool parse_u32(const char *text, uint32_t *value)
 
     *value = (uint32_t)number;
     return true;
+}
+
+// общий ответ всех четырёх команд: состояние и период
+static void print_led_state(void)
+{
+    const char *name = "off";
+
+    if (led_task_get_state() == LED_STATE_ON)
+    {
+        name = "on";
+    }
+    else if (led_task_get_state() == LED_STATE_BLINK)
+    {
+        name = "blink";
+    }
+
+    printf("led: %s, period %u ms\n", name, (unsigned)led_task_get_period_ms());
 }
 
 // обработчики команд
@@ -103,6 +122,43 @@ static void cmd_main_time_reset(const command_t *command)
     printf("max reset\n");
 }
 
+static void cmd_led_enable(const command_t *command)
+{
+    led_task_set_state(LED_STATE_ON);
+    print_led_state();
+}
+
+static void cmd_led_disable(const command_t *command)
+{
+    led_task_set_state(LED_STATE_OFF);
+    print_led_state();
+}
+
+static void cmd_led_blink(const command_t *command)
+{
+    led_task_set_state(LED_STATE_BLINK);
+    print_led_state();
+}
+
+static void cmd_led_period(const command_t *command)
+{
+    uint32_t period_ms;
+
+    if (command->argc != 1 || !parse_u32(command->argv[0], &period_ms))
+    {
+        printf("error: usage led_period <period_ms>\n");
+        return;
+    }
+
+    // годится ли такой период, решает задача светодиода
+    if (!led_task_set_period_ms(period_ms))
+    {
+        printf("error: period_ms must be greater than 0\n");
+        return;
+    }
+
+    print_led_state();
+}
 
 // Таблица команд: имя, справка для help и обработчик
 typedef void (*api_callback_t)(const command_t *command);
@@ -122,6 +178,10 @@ static const api_command_t api_commands[] =
     {"calc_pi", "calculate pi: calc_pi [terms]", cmd_calc_pi},
     {"main_time_exec", "superloop iteration: average and maximum", cmd_main_time_exec},
     {"main_time_reset", "reset maximum iteration", cmd_main_time_reset},
+    {"led_enable", "turn led on", cmd_led_enable},
+    {"led_disable", "turn led off", cmd_led_disable},
+    {"led_blink", "make led blink", cmd_led_blink},
+    {"led_period", "set blink period: led_period <period_ms>", cmd_led_period},
 };
 
 static const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);

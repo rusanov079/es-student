@@ -33,3 +33,4 @@
 ![](https://github.com/rusanov079/es-student/actions/workflows/check-2-2-5.yml/badge.svg)
 
 ![](https://github.com/rusanov079/es-student/actions/workflows/check-2-3-1.yml/badge.svg)
+![](https://github.com/rusanov079/es-student/actions/workflows/check-2-3-2.yml/badge.svg)

@@ -20,16 +20,16 @@ const command_t *stdio_text_protocol_handle(void)
 {
     int symbol = getchar_timeout_us(0);
 
-    // символа нет - и команды нет
+    // Символа нет - и команды нет
     if (symbol == PICO_ERROR_TIMEOUT)
     {
         return NULL;
     }
 
-    // конец строки
+    // Конец строки
     if (symbol == '\r' || symbol == '\n')
     {
-        // пустую строку пропускаем
+        // Пустую строку пропускаем
         if (line_length == 0)
         {
             return NULL;
