@@ -11,6 +11,7 @@
 #include "device.h"
 #include "profiling.h"
 #include "led-task.h"
+#include "button-task.h"
 
 
 // Расчёт Пи: число членов ряда по умолчанию и результат
@@ -160,6 +161,13 @@ static void cmd_led_period(const command_t *command)
     print_led_state();
 }
 
+static void cmd_button(const command_t *command)
+{
+    printf("button: %s, presses %u\n",
+           button_task_is_pressed() ? "pressed" : "released",
+           (unsigned)button_task_get_press_count());
+}
+
 // Таблица команд: имя, справка для help и обработчик
 typedef void (*api_callback_t)(const command_t *command);
 
@@ -182,6 +190,7 @@ static const api_command_t api_commands[] =
     {"led_disable", "turn led off", cmd_led_disable},
     {"led_blink", "make led blink", cmd_led_blink},
     {"led_period", "set blink period: led_period <period_ms>", cmd_led_period},
+    {"button", "button state and press count", cmd_button},
 };
 
 static const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
