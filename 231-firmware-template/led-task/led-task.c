@@ -2,6 +2,9 @@
 
 #include "pico/stdlib.h"
 
+// Светодиод RP2040-Zero
+// #define PICO_DEFAULT_LED_PIN 6
+
 // состояние задачи: внутреннее связывание, только для этого файла
 static led_state_t led_state;
 static uint64_t half_period_us;
