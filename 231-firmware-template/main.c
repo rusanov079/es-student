@@ -1,13 +1,14 @@
-#include "pico/stdlib.h"
+#include <stddef.h>
 
-#include "logging/log.h"
+#include "api/api.h"
+#include "button-task/button-task.h"
 #include "firmware.h"
+#include "led-task/led-task.h"
+#include "logging/log.h"
+#include "pi-task/pi-task.h"
+#include "platform/platform.h"
 #include "profiling/profiling.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
-#include "api.h"
-#include "led-task.h"
-#include "button-task.h"
-#include "pi-task.h"
 
 // Номера секундомеров выбирает main.c: их имена видит команда profiling
 typedef enum
@@ -21,7 +22,7 @@ typedef enum
 
 int main()
 {
-    stdio_init_all();
+    platform_init();
 
     // при запуске прибор выводит имя и версию прошивки строкой журнала
     LOG_INF("%s %s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
@@ -34,7 +35,9 @@ int main()
 
     stdio_text_protocol_init();
     led_task_init();
-    button_task_init();
+
+    // нажатие переводит светодиод в следующее состояние
+    button_task_init(led_task_next_state);
 
     // Суперцикл: секундомеры вокруг итерации, приёма команды и каждой задачи
     while (1)

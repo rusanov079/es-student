@@ -1,19 +1,20 @@
-#include "api.h"
+#include "api/api.h"
 
 #include <ctype.h>
 #include <errno.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
+#include "api/api-commands.h"
+#include "button-task/button-task.h"
 #include "device/device.h"
 #include "firmware.h"
+#include "led-task/led-task.h"
+#include "pi-task/pi-task.h"
 #include "profiling/profiling.h"
 #include "systime/systime.h"
-#include "led-task.h"
-#include "button-task.h"
-#include "pi-task.h"
 
 #define PI_TERMS_DEFAULT 1000000
 
@@ -58,7 +59,6 @@ static void print_led_state(void)
     printf("led: %s, period %u ms\n", name, (unsigned)led_task_get_period_ms());
 }
 
-// обработчики команд
 static void cmd_info(const command_t *command)
 {
     device_info_t info;
@@ -201,17 +201,7 @@ static void cmd_pi(const command_t *command)
 }
 
 // Таблица команд: имя, справка для help и обработчик
-typedef void (*api_callback_t)(const command_t *command);
-
-typedef struct
-{
-    const char *name;
-    const char *help;
-    api_callback_t callback;
-} api_command_t;
-
-// Таблица команд: имя и обработчик
-static const api_command_t api_commands[] =
+const api_command_t api_commands[] =
 {
     {"info", "device passport", cmd_info},
     {"uptime", "time since reset", cmd_uptime},
@@ -226,38 +216,4 @@ static const api_command_t api_commands[] =
     {"profiling_reset", "reset profiling results", cmd_profiling_reset},
 };
 
-static const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
-
-void api_handle(const command_t *command)
-{
-    // Команда принята не целиком - не выполняем
-    if (command -> truncated)
-    {
-        printf("error: command longer than 63 characters or 4 arguments\n");
-        return;
-    }
-
-    // help обрабатывает сам api: строка о себе и вся таблица
-    if (strcmp(command -> name, "help") == 0)
-    {
-        printf("%-17s %s\n", "help", "list of commands");
-        for (uint32_t i = 0; i < api_command_count; i++)
-        {
-            printf("%-17s %s\n", api_commands[i].name, api_commands[i].help);
-        }
-        return;
-    }
-
-    // Имя есть в таблице - вызвать обработчик
-    for (uint32_t i = 0; i < api_command_count; i++)
-    {
-        if (strcmp(command -> name, api_commands[i].name) == 0)
-        {
-            api_commands[i].callback(command);
-            return;
-        }
-    }
-
-    // Имени нет - отказ с подсказкой
-    printf("error: unknown command '%s', try help\n", command -> name);
-}
+const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
