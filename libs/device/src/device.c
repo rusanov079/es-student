@@ -1,4 +1,9 @@
-#include "device.h"
+#include "device/device.h"
+
+// запасное значение, если макрос не задан сборкой
+#ifndef DEVICE_BOARD
+#define DEVICE_BOARD "unknown"
+#endif
 
 #include "pico/unique_id.h"
 #include "hardware/regs/addressmap.h"
@@ -8,7 +13,7 @@
 void device_get_info(device_info_t *info)
 {
     info->board = DEVICE_BOARD;
-    pico_get_unique_board_id_string(info->serial, (unsigned)sizeof(info->serial));
+    pico_get_unique_board_id_string(info->serial, (uint)sizeof(info->serial));
 
     volatile uint32_t *chip_id = (uint32_t *)(SYSINFO_BASE + SYSINFO_CHIP_ID_OFFSET);
     uint32_t id = *chip_id;

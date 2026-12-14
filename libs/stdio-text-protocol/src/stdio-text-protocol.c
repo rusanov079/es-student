@@ -1,5 +1,7 @@
+#include "stdio-text-protocol/stdio-text-protocol.h"
+
 #include <stdio.h>
-#include "stdio-text-protocol.h"
+
 #include "pico/stdlib.h"
 
 // состояние протокола: всё своё, закрытое словом static

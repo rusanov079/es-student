@@ -58,7 +58,7 @@ if board is None:
     print("Плата не найдена. Проверьте кабель и запишите на плату прошивку задания.", end="\r\n")
 else:
     print("Плата на порту " + board.device, end="\r\n")
-    print("Нажмите кнопку %d раз — у вас %d секунд" % (EXPECTED_LINES, DURATION_S), end="\r\n")
+    print("Нажмите кнопку %d раз: у вас %d секунд" % (EXPECTED_LINES, DURATION_S), end="\r\n")
     lines = listen(board)
     write_log(board, lines)
     print("Принято строк: %d, лог записан в %s" % (len(lines), LOG_NAME), end="\r\n")

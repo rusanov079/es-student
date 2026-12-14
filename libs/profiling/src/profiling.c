@@ -1,6 +1,6 @@
-#include "profiling.h"
+#include "profiling/profiling.h"
 
-#include "pico/stdlib.h"
+#include "systime/systime.h"
 
 // секундомеры лежат массивом: прибору их нужно несколько, номер выбирает вызывающий
 typedef struct
@@ -26,6 +26,7 @@ void profiling_stopwatch_init(uint32_t id, const char *name)
     stopwatches[id].used = true;
 }
 
+#if PROFILING_ENABLED
 void profiling_start(uint32_t id)
 {
     if (id >= PROFILING_STOPWATCH_COUNT || !stopwatches[id].used)
@@ -33,7 +34,7 @@ void profiling_start(uint32_t id)
         return;
     }
 
-    stopwatches[id].start_us = time_us_64();
+    stopwatches[id].start_us = systime_us();
 }
 
 void profiling_stop(uint32_t id)
@@ -43,7 +44,7 @@ void profiling_stop(uint32_t id)
         return;
     }
 
-    uint32_t elapsed_us = (uint32_t)(time_us_64() - stopwatches[id].start_us);
+    uint32_t elapsed_us = (uint32_t)(systime_us() - stopwatches[id].start_us);
 
     stopwatches[id].count++;
     stopwatches[id].sum_us += elapsed_us;
@@ -53,6 +54,7 @@ void profiling_stop(uint32_t id)
         stopwatches[id].max_us = elapsed_us;
     }
 }
+#endif
 
 bool profiling_get(uint32_t id, profiling_result_t *result)
 {

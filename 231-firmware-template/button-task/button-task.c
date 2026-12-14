@@ -2,12 +2,13 @@
 
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
+#include "systime/systime.h"
 
 #include "led-task.h"
 
 // кнопка между GP15 и землей: нажатая замыкает вывод на ноль
 #define BUTTON_PIN 15
-// дребезг контакта — несколько миллисекунд, порог берем с запасом
+// дребезг контакта длится несколько миллисекунд, порог берем с запасом
 #define BUTTON_DEBOUNCE_US 20000
 
 typedef enum {
@@ -40,7 +41,7 @@ void button_task_handle(void)
 {
     // уровень и часы читаются один раз за вызов
     bool pressed = button_level_pressed();
-    uint64_t now_us = time_us_64();
+    uint64_t now_us = systime_us();
 
     switch (button_state)
     {
@@ -55,12 +56,12 @@ void button_task_handle(void)
     case BUTTON_STATE_PRESS_QUERY:
         if (!pressed)
         {
-            // уровень вернулся раньше порога — это был дребезг
+            // уровень вернулся раньше порога: это был дребезг
             button_state = BUTTON_STATE_RELEASED;
         }
         else if (now_us - level_changed_us >= BUTTON_DEBOUNCE_US)
         {
-            // нажатие подтвердилось: одно нажатие — один счет и один переход
+            // нажатие подтвердилось: одно нажатие дает один счет и один переход
             press_count++;
             led_task_next_state();
             button_state = BUTTON_STATE_PRESSED;
@@ -91,7 +92,7 @@ void button_task_handle(void)
 
 bool button_task_is_pressed(void)
 {
-    // нажата и в «нажата», и в «отпускание?» — пока отпускание не подтвердилось
+    // нажата и в «нажата», и в «отпускание?», пока отпускание не подтвердилось
     return button_state == BUTTON_STATE_PRESSED || button_state == BUTTON_STATE_RELEASE_QUERY;
 }
 
