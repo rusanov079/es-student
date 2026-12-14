@@ -117,3 +117,8 @@ void led_task_next_period(void)
     // период задан командой вне круга: начинаем круг сначала
     led_task_set_period_ms(led_periods_ms[0]);
 }
+
+void led_task_blink(void)
+{
+    led_task_set_state(LED_STATE_BLINK);
+}

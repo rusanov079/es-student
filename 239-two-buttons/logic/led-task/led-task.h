@@ -24,3 +24,6 @@ void led_task_next_state(void);
 
 // следующий период из круга 250, 500 и 1000 мс
 void led_task_next_period(void);
+
+// переводит светодиод в состояние «мигает»
+void led_task_blink(void);

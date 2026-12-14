@@ -36,9 +36,10 @@ int main()
     stdio_text_protocol_init();
     led_task_init();
 
-    // первая кнопка переключает светодиод, вторая меняет период мигания
-    button_task_init(PLATFORM_BUTTON_LED, led_task_next_state);
-    button_task_init(PLATFORM_BUTTON_PERIOD, led_task_next_period);
+    // короткое нажатие первой кнопки переключает светодиод, долгое включает мигание
+    button_task_init(PLATFORM_BUTTON_LED, led_task_next_state, led_task_blink);
+    // у второй кнопки долгого действия нет
+    button_task_init(PLATFORM_BUTTON_PERIOD, led_task_next_period, NULL);
 
     // Суперцикл: секундомеры вокруг итерации, приёма команды и каждой задачи
     while (1)
